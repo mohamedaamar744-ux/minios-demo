@@ -60,10 +60,17 @@ void SchedulerPage::create()
     form->addRow("Aging step", step);
     form->addRow(error);
     form->addRow(buttons);
-    connect(type, &QComboBox::currentIndexChanged, &d, [=](int i) {
-        interval->setEnabled(i == 1);
-        step->setEnabled(i == 1);
-    });
+    // Aging fields are shown only for the Aging Priority algorithm
+    auto showAging = [=, &d](int i) {
+        for (QWidget* field : {static_cast<QWidget*>(interval), static_cast<QWidget*>(step)}) {
+            field->setEnabled(i == 1);
+            field->setVisible(i == 1);
+            form->labelForField(field)->setVisible(i == 1);
+        }
+        d.adjustSize();
+    };
+    connect(type, &QComboBox::currentIndexChanged, &d, showAging);
+    showAging(type->currentIndex());
     connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
     connect(buttons, &QDialogButtonBox::accepted, &d, [&] {
         QString why;
