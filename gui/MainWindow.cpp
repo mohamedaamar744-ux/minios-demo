@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "Desktop.h"
 #include "Pages.h"
+#include "ClickCombo.h"
 #include <QComboBox>
 #include <QMenu>
 #include <QScrollArea>
@@ -85,7 +86,7 @@ QWidget* MainWindow::buildTopBar()
     speed->setRange(1, 10);
     speed->setValue(3);
     speed->setFixedWidth(100);
-    m_scheduler = new QComboBox;
+    m_scheduler = new ClickCombo;
     m_scheduler->setMinimumWidth(170);
     m_memory = new QLabel;
     for (QWidget* w : {static_cast<QWidget*>(m_menu), static_cast<QWidget*>(m_tick),

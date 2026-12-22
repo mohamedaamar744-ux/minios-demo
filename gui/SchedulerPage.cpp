@@ -1,5 +1,6 @@
 #include "Pages.h"
 #include <QCheckBox>
+#include "ClickCombo.h"
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -42,7 +43,7 @@ void SchedulerPage::create()
     d.setWindowTitle("Create scheduler");
     auto* form = new QFormLayout(&d);
     auto* name = new QLineEdit;
-    auto* type = new QComboBox;
+    auto* type = new ClickCombo;
     type->addItems({"Priority", "Aging Priority"});
     auto* preemptive = new QCheckBox("Preemptive");
     auto* interval = new QSpinBox; interval->setRange(1, 1000); interval->setValue(5);

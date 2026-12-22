@@ -1,12 +1,13 @@
 #include "Pages.h"
+#include "ClickCombo.h"
 #include <QComboBox>
 #include <QGridLayout>
 #include <QMessageBox>
 
 ComparisonPage::ComparisonPage(SimulationController* c) : Page(c)
 {
-    m_a = new QComboBox;
-    m_b = new QComboBox;
+    m_a = new ClickCombo;
+    m_b = new ClickCombo;
     m_run = button("Compare", "compare", true);
     auto* top = new QHBoxLayout;
     top->addWidget(m_a, 1);

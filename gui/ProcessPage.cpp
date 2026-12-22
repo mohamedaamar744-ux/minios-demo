@@ -1,10 +1,13 @@
 #include "Pages.h"
+#include <QButtonGroup>
+#include "ClickCombo.h"
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QRadioButton>
 #include <QSpinBox>
 
 ProcessPage::ProcessPage(SimulationController* c) : Page(c)
@@ -16,9 +19,9 @@ ProcessPage::ProcessPage(SimulationController* c) : Page(c)
     m_search = new QLineEdit;
     m_search->setPlaceholderText("Search name or ID");
     m_search->setMaximumWidth(200);
-    m_state = new QComboBox;
+    m_state = new ClickCombo;
     m_state->addItems({"All states", "NEW", "READY", "RUNNING", "TERMINATED"});
-    m_class = new QComboBox;
+    m_class = new ClickCombo;
     m_class->addItems({"All classes", "INTERACTIVE", "BATCH", "SYSTEM"});
     bar->addWidget(add);
     bar->addWidget(m_edit);
@@ -68,9 +71,16 @@ void ProcessPage::edit(int id)
     auto* burst = spin(1, 50, p ? p->getBurstTime() : 5);
     auto* priority = spin(1, 10, p ? p->getOriginalPriority() : 3);
     auto* memory = spin(16, 512, p ? p->getMemoryKB() : 64);
-    auto* cls = new QComboBox;
-    cls->addItems({"INTERACTIVE", "BATCH", "SYSTEM"});
-    if (p) cls->setCurrentIndex(static_cast<int>(p->getProcessClass()));
+    // Radio buttons instead of a drop-down: the popup list did not work in the web build
+    auto* cls = new QButtonGroup(&d);
+    auto* classRow = new QHBoxLayout;
+    const QStringList classNames{"INTERACTIVE", "BATCH", "SYSTEM"};
+    for (int i = 0; i < classNames.size(); ++i) {
+        auto* option = new QRadioButton(classNames[i]);
+        cls->addButton(option, i);
+        classRow->addWidget(option);
+    }
+    cls->button(p ? static_cast<int>(p->getProcessClass()) : 0)->setChecked(true);
     auto* error = text();
     error->setStyleSheet("color:#c0392b");
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
@@ -79,12 +89,12 @@ void ProcessPage::edit(int id)
     form->addRow("Burst time (1-50)", burst);
     form->addRow("Priority (1 = highest)", priority);
     form->addRow("Memory KB (16-512)", memory);
-    form->addRow("Class", cls);
+    form->addRow("Class", classRow);
     form->addRow(error);
     form->addRow(buttons);
     connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
     connect(buttons, &QDialogButtonBox::accepted, &d, [&] {
-        const auto kind = static_cast<ProcessClass>(cls->currentIndex());
+        const auto kind = static_cast<ProcessClass>(cls->checkedId());
         QString why;
         const bool ok = id
             ? m_c->editProcess(id, name->text(), arrival->value(), burst->value(),
@@ -94,7 +104,7 @@ void ProcessPage::edit(int id)
         if (ok) d.accept();
         else error->setText(why);     // the dialog stays open so the values can be fixed
     });
-    d.resize(380, 320);
+    d.resize(460, 320);
     d.exec();
 }
 
