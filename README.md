@@ -34,7 +34,7 @@
 - Ties go to the **earlier arrival time**, then the **smaller ID**.
 - **Aging** raises the priority of processes that wait too long, to prevent starvation.
 
-## 📂 Project structure
+## 📂 Project Structure
 ```text
 MiniOS/
 ├── src/
