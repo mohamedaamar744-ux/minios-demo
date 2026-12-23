@@ -1,78 +1,90 @@
-# MiniOS - console and GUI
+<div align="center">
 
-## Requirements
-A C++17 compiler, CMake 3.16+, and Qt 6 (or Qt 5.15) with Widgets.
+# 🖥️ MiniOS
 
-## Windows 11, Qt 6.12.1 MinGW 64-bit (Qt Creator)
-1. Extract the ZIP into a NEW folder. Do not copy it over the old one.
-2. Delete any old `build` folder and `CMakeLists.txt.user`.
-3. File > Open File or Project > select `CMakeLists.txt`.
-4. Tick only "Desktop Qt 6.12.1 MinGW 64-bit" and press Configure Project.
-5. Build > Build Project (builds both programs).
-6. Click the computer icon above the Run button, choose `MiniOSGui`, then Run.
-   For the console choose `MiniOS` and enable "Run in terminal" under Projects > Run.
+**A CPU scheduling simulator built with C++17 and Qt**
 
-## Run from a terminal
-    cmake -S . -B build
-    cmake --build build
-    ./build/MiniOSGui        # console version: ./build/MiniOS
-If Qt is not found, add -DCMAKE_PREFIX_PATH=<your Qt kit folder>.
-With Visual Studio the programs are in build/Debug.
-On Windows, to run the .exe outside Qt Creator: `windeployqt path\to\MiniOSGui.exe`.
+![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
+![Qt](https://img.shields.io/badge/Qt-6-41CD52?logo=qt&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-3.16%2B-064F8C?logo=cmake&logoColor=white)
 
-## Connecting to your project
-This folder is already your project with the GUI added. To use your own copy instead,
-copy `gui/`, `CMakeLists.txt` and the new `OperatingSystem.h/.cpp` into it.
+### [▶️ Try the live demo](https://mohamedaamar744-ux.github.io/minios-demo/)
 
-## What is in the GUI (Tickline design)
-Desktop with application windows, dock, MiniOS menu, CPU and Ready Queue column, and the
-Tickline history strip. Windows: System Overview, Process Manager, CPU Scheduling, Ready
-Queue, CPU Monitor, Memory, Gantt Timeline, Simulation Control, Performance, System.
+<img src="docs/screenshot.png" alt="MiniOS GUI" width="850">
 
-## Demo for the discussion
-The program starts with a demo workload (6 processes, preemptive aging scheduler).
-1. Control > Step five or six times: at tick 5, P5 preempts P1.
-2. CPU Scheduling: why the last process was selected, and the aging changes.
-3. Run all, then Gantt Timeline: idle time from tick 20 to 24.
-4. Performance > Compare.
-5. Processes > Add a 512 KB process to show the memory rule.
-Edit and Remove need tick 0 (press Reset). System > New workload starts empty.
+</div>
 
-## Changes to the original code
-Only OperatingSystem.h and OperatingSystem.cpp changed. Scheduling and aging logic did not.
+---
 
-| Change | Reason |
+## 📑 Contents
+[Features](#-features) · [Scheduling](#-how-scheduling-works) · [Structure](#-project-structure) · [Design](#-class-design) · [Run](#-build-and-run) · [Team](#-team)
+
+## ✨ Features
+| Feature | Description |
 |---|---|
-| Memory check counts all processes | Reset revives finished ones |
-| addProcess / createScheduler overloads, selectSchedulerById | GUI passes values directly |
-| compareSchedulers overload, computeMetrics, context switches | GUI needs the numbers |
-| Const getters | GUI read access |
-| Event log (getEvents) | Selection reasons, queue history, aging and preemption log |
-| removeProcess, editProcess (tick 0 only, GUI only) | Requested; no console menu option was added |
+| 🧠 Schedulers | Priority and Aging Priority, preemptive or non-preemptive |
+| 🔄 Process states | NEW → READY → RUNNING → TERMINATED |
+| ⏱️ Simulation | Run step by step, pause, resume and reset |
+| 📊 Timeline | Execution history with context switches and preemptions |
+| 💾 Memory | 1024 KB limit |
+| ⚖️ Comparison | Compare two schedulers on the same workload |
 
-## Fix for the 22 build errors
-Cause: CMakeLists.txt added the project folder to the include path. Windows ignores
-letter case, so MinGW's `pthread.h` included `Process.h` instead of `<process.h>`.
+## ⚙️ How scheduling works
+- A **lower number means higher priority** (1 is highest).
+- Ties go to the **earlier arrival time**, then the **smaller ID**.
+- **Aging** raises the priority of processes that wait too long, to prevent starvation.
 
-| File changed | Change and reason |
+## 📂 Project structure
+```text
+MiniOS/
+├── src/
+│   ├── core/                # Simulation logic
+│   │   ├── OperatingSystem  # Controls the simulation
+│   │   ├── Process          # Process data and state
+│   │   ├── ReadyQueue       # Processes waiting for the CPU
+│   │   ├── Scheduler        # Base class for schedulers
+│   │   ├── PriorityScheduler
+│   │   ├── AgingPriorityScheduler
+│   │   ├── GanttEntry       # Timeline records
+│   │   ├── TimeSlice
+│   │   └── Enums.h
+│   ├── gui/                 # Qt interface
+│   └── main.cpp             # Console program
+├── docs/                    # Screenshot
+├── .github/workflows/       # Publishes the web demo
+└── CMakeLists.txt
+```
+
+## 🧩 Class design
+```mermaid
+classDiagram
+    Scheduler <|-- PriorityScheduler
+    PriorityScheduler <|-- AgingPriorityScheduler
+    OperatingSystem --> Scheduler : uses
+    OperatingSystem --> Process : manages
+    OperatingSystem --> ReadyQueue : has
+    ReadyQueue --> Process : holds
+```
+
+## 🚀 Build and run
+**Requirements:** C++17 compiler, CMake 3.16+, and Qt 6 (or 5.15) for the GUI.
+
+```bash
+cmake -S . -B build
+cmake --build build
+./build/MiniOSGui    # GUI
+./build/MiniOS       # Console
+```
+
+In **Qt Creator**: open `CMakeLists.txt`, build, then run `MiniOSGui`.
+
+> **Note:** do not add `src/core` to the include path. On Windows, `Process.h` would clash with the system header `process.h`.
+
+## 👥 Team
+| Name | ID |
 |---|---|
-| CMakeLists.txt | Removed `target_include_directories` (the cause) |
-| gui/ headers that include your classes | Use `"../Name.h"`, so no include path is needed |
-| gui/Widgets.h | Includes `<QColor>` directly, as it uses it |
-
-If you add the folder to an include path again (CMake, `-I` or a .pro file), the errors return.
-
-## Testing report
-Done on Linux (Qt 6.4.2): both targets build; automated clicks on the simulation buttons,
-menu, windows and dialogs; add, edit, remove; preemption, idle time, aging events,
-comparison, 200 reset cycles; AddressSanitizer and UBSan reported nothing; console output
-identical to the original in three scripted sessions.
-Done for Windows: all GUI files compile with MinGW (GCC 13) against Qt 6.12.1 headers,
-and the console links to an .exe.
-NOT done: linking or running the GUI on Windows, or running CMake with your Qt kit.
-
-## Known limitations
-- No throughput metric and no memory addresses: the backend has neither.
-- No waiting/blocked state: the backend has four states.
-- Windows are maximized when opened; minimize and close both hide them.
-- The Desktop view shows icons only.
+| Ahmed Samer Mahmoud Elmalky | 78250005 |
+| Yara Mohamed Helmi | 78250328 |
+| Hana Ahmed Abd Elmonem | 78250280 |
+| Mohamed Ammar Mansour | 78250230 |
+| Habiba Fadi Mohamed | 78250075 |

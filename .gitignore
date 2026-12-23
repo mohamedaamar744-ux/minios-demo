@@ -1,0 +1,9 @@
+build*/
+*.user
+*.user.*
+*.exe
+*.o
+*.obj
+.qtcreator/
+.vscode/
+*.zip

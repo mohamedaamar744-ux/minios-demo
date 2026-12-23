@@ -4,12 +4,12 @@
 #include <QObject>
 #include <QTimer>
 #include <memory>
-#include "../OperatingSystem.h"
-#include "../Process.h"
-#include "../Scheduler.h"
-#include "../PriorityScheduler.h"
-#include "../AgingPriorityScheduler.h"
-#include "../GanttEntry.h"
+#include "../core/OperatingSystem.h"
+#include "../core/Process.h"
+#include "../core/Scheduler.h"
+#include "../core/PriorityScheduler.h"
+#include "../core/AgingPriorityScheduler.h"
+#include "../core/GanttEntry.h"
 
 class SimulationController : public QObject
 {

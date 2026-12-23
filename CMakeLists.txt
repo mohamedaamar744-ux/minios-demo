@@ -6,13 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Your original simulation code, shared by both programs
 add_library(minios_core STATIC
-    OperatingSystem.cpp Process.cpp ReadyQueue.cpp Scheduler.cpp
-    PriorityScheduler.cpp AgingPriorityScheduler.cpp GanttEntry.cpp TimeSlice.cpp)
+    src/core/OperatingSystem.cpp src/core/Process.cpp src/core/ReadyQueue.cpp src/core/Scheduler.cpp
+    src/core/PriorityScheduler.cpp src/core/AgingPriorityScheduler.cpp src/core/GanttEntry.cpp src/core/TimeSlice.cpp)
 # Do NOT add this folder to the include path: Windows file names ignore case, so
 # the system header <process.h> would then resolve to our Process.h.
 
 # Original console application
-add_executable(MiniOS main.cpp)
+add_executable(MiniOS src/main.cpp)
 target_link_libraries(MiniOS PRIVATE minios_core)
 
 # GUI application (Qt 6 or Qt 5)
@@ -26,10 +26,10 @@ if(QT_FOUND)
         add_executable(MiniOSGui)
     endif()
     target_sources(MiniOSGui PRIVATE
-        gui/main_gui.cpp gui/MainWindow.cpp gui/SimulationController.cpp gui/Widgets.cpp
-        gui/Desktop.cpp gui/MonitorPages.cpp gui/ProcessPage.cpp gui/SchedulerPage.cpp
-        gui/RunPages.cpp gui/ComparisonPage.cpp gui/SystemPage.cpp
-        gui/MainWindow.h gui/SimulationController.h gui/Desktop.h gui/Pages.h)
+        src/gui/main_gui.cpp src/gui/MainWindow.cpp src/gui/SimulationController.cpp src/gui/Widgets.cpp
+        src/gui/Desktop.cpp src/gui/MonitorPages.cpp src/gui/ProcessPage.cpp src/gui/SchedulerPage.cpp
+        src/gui/RunPages.cpp src/gui/ComparisonPage.cpp src/gui/SystemPage.cpp
+        src/gui/MainWindow.h src/gui/SimulationController.h src/gui/Desktop.h src/gui/Pages.h)
     target_link_libraries(MiniOSGui PRIVATE minios_core Qt${QT_VERSION_MAJOR}::Widgets)
     set_target_properties(MiniOSGui PROPERTIES WIN32_EXECUTABLE ON)
     # Web build: lets dialog exec() calls work in the browser
